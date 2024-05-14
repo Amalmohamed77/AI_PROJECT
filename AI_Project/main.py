@@ -55,6 +55,8 @@ class Othello_Game:
         self.screen = pygame.display.set_mode((1100, 800))
         pygame.display.set_caption('Othello_Game')
 #shimaa
+        
+
         self.player_1 = 1
         self.player_2 = -1
 
@@ -69,9 +71,8 @@ class Othello_Game:
 
         self.grid = Grid(self.rows, self.columns, (80, 80), self)
         self.computer_player = ComputerPlayer(self.grid)
-
+        
         self.RUN = True
-        self.difficulty = "Medium"
 
     
 
@@ -82,7 +83,10 @@ class Othello_Game:
             self.input()
             self.update_state()
             self.draw()
+    
 
+
+    
     def input(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -117,38 +121,34 @@ class Othello_Game:
                             self.gameOver = False
             
             
-            if event.type == pygame.KEYDOWN:
-               if event.key == pygame.K_1:
-                self.difficulty = "Easy"
-               elif event.key == pygame.K_2:
-                self.difficulty = "Medium"
-               elif event.key == pygame.K_3:
-                self.difficulty = "Hard"                
+                       
 #Amal
     def update_state(self):
         if self.curr_player == -1:
             new_time = pygame.time.get_ticks()
             if new_time - self.time >= 100:
                 if not self.grid.find_aval_moves(self.grid.grid_logic, self.curr_player):
-                   self.gameOver = True
-                   return
-            
-            depth=3
-            if self.difficulty == "Easy":
-                depth=1
-            elif self.difficulty=="Medium":
-                depth=3
-            elif self.difficulty=="Hard":
+                    self.gameOver = True
+                    return
                 depth=5      
-            cell, score = self.computer_player.computer_Hard(self.grid.grid_logic, depth, -64, 64, -1)
-            self.grid.insert_Tok(self.grid.grid_logic, self.curr_player, cell[0], cell[1])
-            changeable_tiles = self.grid.swappableTiles(cell[0], cell[1], self.grid.grid_logic, self.curr_player)
-            for tile in changeable_tiles:
-                self.grid.transition_animation(tile, self.curr_player)
-                self.grid.grid_logic[tile[0]][tile[1]] *= -1
-            self.curr_player *= -1
+                #depth = 1 if self.difficulty == "Easy" else (3 if self.difficulty == "Medium" else 5) 
+                cell, score = self.computer_player.computer_Hard(self.grid.grid_logic,depth, -64, 64, -1)
+                self.grid.insert_Tok(self.grid.grid_logic, self.curr_player, cell[0], cell[1])
+                changeable_tiles = self.grid.swappableTiles(cell[0], cell[1], self.grid.grid_logic, self.curr_player)
+                for tile in changeable_tiles:
+                    self.grid.transition_animation(tile, self.curr_player)
+                    self.grid.grid_logic[tile[0]][tile[1]] *= -1
+                self.curr_player *= -1
 
+        self.grid.player1_Score = self.grid.calc_Score(self.player_1)
+        self.grid.player2_Score = self.grid.calc_Score(self.player_2)
+        if not self.grid.find_aval_moves(self.grid.grid_logic, self.curr_player):
+            self.gameOver = True
+            return
+    
+    
 
+    
     def draw(self):
         self.screen.fill((0, 0, 0))
         self.grid.draw(self.screen)
